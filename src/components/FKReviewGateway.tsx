@@ -417,13 +417,13 @@ export default function FKReviewGateway() {
                       Click <strong className="text-slate-800 dark:text-slate-200">Generate Link</strong>.
                     </li>
                     <li className="pl-1 text-slate-600 dark:text-slate-400">
-                      Click Open in flipkart button .
+                      Click Open in flipkart button . <strong className="text-slate-800 dark:text-slate-200"> If not any review shows up on the flipkart </strong>, Keep changing index to 2,3,4,5,. in input and again click on generate link. 
                     </li>
                     <li className="pl-1 text-slate-600 dark:text-slate-400">
                       Once page opens, click <strong className="text-slate-800 dark:text-slate-200">View all reviews of the product</strong>.
                     </li>
                     <li className="pl-1 text-slate-600 dark:text-slate-400">
-                      Flipkart reviews will shown up there filter most recent and search your review then click on   <strong className="text-slate-800 dark:text-slate-200">^  then click on permalink . </strong>
+                      Flipkart reviews will shown up there , filter most recent and search your review then click on   <strong className="text-slate-800 dark:text-slate-200">^  then click on permalink . </strong>
                     </li>
                   </ol>
                   {/* <div className="mt-4 p-3 bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/30 rounded-xl flex gap-2.5 items-start text-xs text-violet-800 dark:text-violet-300">
