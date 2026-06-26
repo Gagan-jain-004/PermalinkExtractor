@@ -15,7 +15,9 @@ import {
   Sparkles,
   ArrowRight,
   Search,
-  BookOpen
+  BookOpen,
+  Loader2,
+  X
 } from "lucide-react";
 
 // Helper function to extract PID from Flipkart URL
@@ -90,6 +92,7 @@ export default function FKReviewGateway() {
   const [indexInput, setIndexInput] = useState(indexParam);
 
   // Status and details state
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(true);
@@ -230,17 +233,24 @@ export default function FKReviewGateway() {
       return;
     }
 
-    if (!isFlipkartUrl(rawInput)) {
-      setWarning("This doesn't look like a Flipkart URL — results may be incorrect.");
-    }
+    setIsLoading(true);
 
-    addToHistory(rawInput, pid, String(idxNum));
+    // Simulate link extraction/generation delay for loading feedback
+    setTimeout(() => {
+      if (!isFlipkartUrl(rawInput)) {
+        setWarning("This doesn't look like a Flipkart URL — results may be incorrect.");
+      }
 
-    // Write parameters to URL
-    const params = new URLSearchParams();
-    params.set("url", rawInput);
-    params.set("index", String(idxNum));
-    router.push(`${pathname}?${params.toString()}`);
+      addToHistory(rawInput, pid, String(idxNum));
+
+      // Write parameters to URL
+      const params = new URLSearchParams();
+      params.set("url", rawInput);
+      params.set("index", String(idxNum));
+      router.push(`${pathname}?${params.toString()}`);
+      
+      setIsLoading(false);
+    }, 800);
   };
 
   return (
@@ -303,11 +313,22 @@ export default function FKReviewGateway() {
                     <input
                       id="flipkart-url"
                       type="text"
+                      disabled={isLoading}
                       placeholder="Paste your Flipkart product link here... (must contain pid=...)"
                       value={urlInput}
                       onChange={(e) => setUrlInput(e.target.value)}
-                      className="block w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-[#0d0a16] border border-slate-300 dark:border-[#261e3d] rounded-xl text-sm md:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 focus:bg-white dark:focus:bg-[#130f20] transition-all shadow-sm"
+                      className="block w-full pl-10 pr-10 py-3 bg-slate-50 dark:bg-[#0d0a16] border border-slate-300 dark:border-[#261e3d] rounded-xl text-sm md:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 focus:bg-white dark:focus:bg-[#130f20] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                     />
+                    {urlInput && !isLoading && (
+                      <button
+                        type="button"
+                        onClick={() => setUrlInput("")}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                        aria-label="Clear URL input"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -323,9 +344,10 @@ export default function FKReviewGateway() {
                     id="start-index"
                     type="number"
                     min="1"
+                    disabled={isLoading}
                     value={indexInput}
                     onChange={(e) => setIndexInput(e.target.value)}
-                    className="block w-full px-4 py-3 bg-slate-50 dark:bg-[#0d0a16] border border-slate-300 dark:border-[#261e3d] rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all shadow-sm"
+                    className="block w-full px-4 py-3 bg-slate-50 dark:bg-[#0d0a16] border border-slate-300 dark:border-[#261e3d] rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                 </div>
 
@@ -348,39 +370,70 @@ export default function FKReviewGateway() {
                 {/* Generate button */}
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-5 bg-violet-600 hover:bg-violet-700 active:bg-violet-800 dark:bg-violet-700 dark:hover:bg-violet-600 dark:active:bg-violet-800 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500"
+                  disabled={isLoading}
+                  className={`w-full flex items-center justify-center gap-2 py-3.5 px-5 text-white font-semibold rounded-xl transition-all shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500 ${
+                    isLoading
+                      ? "bg-violet-400 dark:bg-violet-800 cursor-not-allowed opacity-80"
+                      : "bg-violet-600 hover:bg-violet-700 active:bg-violet-800 dark:bg-violet-700 dark:hover:bg-violet-600 dark:active:bg-violet-800 hover:shadow-lg"
+                  }`}
                 >
-                  Generate Link
-                  <ArrowRight className="h-4 w-4" />
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      Generate Link
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
                 </button>
               </form>
             </div>
 
-            {/* Target Display Panel: Renders generated card directly below the configurations */}
-            {generatedLink && (
-              <div className="bg-white dark:bg-[#130f20] border border-slate-200/60 dark:border-[#261e3d] shadow-md rounded-2xl p-6 md:p-8 text-center space-y-4 transition-colors animate-fade-in">
-                <div className="flex flex-col items-center gap-1">
-                  {/* <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-100/50 dark:border-violet-900/40 mb-2">
-                    Review Index #{generatedLink.index}
-                  </div> */}
-                  <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                    Review Permalink is Ready!
+            {/* Target Display Panel: Renders loading state or generated card directly below the configurations */}
+            {isLoading ? (
+              <div className="bg-white dark:bg-[#130f20] border border-slate-200/60 dark:border-[#261e3d] shadow-md rounded-2xl p-6 md:p-8 text-center space-y-4 transition-colors animate-fade-in flex flex-col items-center justify-center py-10">
+                <div className="relative flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full bg-violet-500/10 dark:bg-violet-500/5 animate-ping h-12 w-12"></div>
+                  <div className="relative z-10 animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-violet-600 dark:border-violet-400"></div>
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 animate-pulse">
+                    Generating Review Permalink...
                   </h3>
                   <p className="text-xs text-slate-400 dark:text-slate-500">
-                    Click below to view the review directly on Flipkart.
+                    Extracting product ID and setting up redirect gateway...
                   </p>
                 </div>
-
-                <a
-                  href={generatedLink.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 dark:bg-violet-700 dark:hover:bg-violet-600 rounded-xl transition-all shadow-md hover:shadow-lg"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  Open in Flipkart
-                </a>
               </div>
+            ) : (
+              generatedLink && (
+                <div className="bg-white dark:bg-[#130f20] border border-slate-200/60 dark:border-[#261e3d] shadow-md rounded-2xl p-6 md:p-8 text-center space-y-4 transition-colors animate-fade-in">
+                  <div className="flex flex-col items-center gap-1">
+                    {/* <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-100/50 dark:border-violet-900/40 mb-2">
+                      Review Index #{generatedLink.index}
+                    </div> */}
+                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                      Review Permalink is Ready!
+                    </h3>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                      Click below to view the review directly on Flipkart.
+                    </p>
+                  </div>
+
+                  <a
+                    href={generatedLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 dark:bg-violet-700 dark:hover:bg-violet-600 rounded-xl transition-all shadow-md hover:shadow-lg"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Open in Flipkart
+                  </a>
+                </div>
+              )
             )}
           </div>
 
@@ -411,7 +464,7 @@ export default function FKReviewGateway() {
                       Paste your Flipkart product URL in the input field.
                     </li>
                     <li className="pl-1 text-slate-600 dark:text-slate-400">
-                      Set the review Index 1,2,3,4,5 number to view.
+                      Set the review Index 1,2,3,4,5 number whichever works for you.
                     </li>
                     <li className="pl-1 text-slate-600 dark:text-slate-400">
                       Click <strong className="text-slate-800 dark:text-slate-200">Generate Link</strong>.
@@ -445,7 +498,8 @@ export default function FKReviewGateway() {
                 {history.length > 0 && (
                   <button
                     onClick={clearHistory}
-                    className="text-xs text-red-500 hover:text-red-600 dark:hover:text-red-400 flex items-center gap-1 transition-all"
+                    disabled={isLoading}
+                    className="text-xs text-red-500 hover:text-red-600 dark:hover:text-red-400 flex items-center gap-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="h-3 w-3" />
                     Clear
@@ -463,7 +517,8 @@ export default function FKReviewGateway() {
                     <button
                       key={index}
                       onClick={() => loadHistoryItem(item)}
-                      className="w-full text-left p-3 rounded-xl border border-slate-100 dark:border-[#261e3d] bg-slate-50/50 dark:bg-[#0d0a16]/30 hover:bg-violet-50/40 dark:hover:bg-[#1b152d]/50 hover:border-violet-100 dark:hover:border-[#3d3062]/50 transition-all group"
+                      disabled={isLoading}
+                      className="w-full text-left p-3 rounded-xl border border-slate-100 dark:border-[#261e3d] bg-slate-50/50 dark:bg-[#0d0a16]/30 hover:bg-violet-50/40 dark:hover:bg-[#1b152d]/50 hover:border-violet-100 dark:hover:border-[#3d3062]/50 transition-all group disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <div className="flex items-center justify-between text-xs font-semibold text-violet-600 dark:text-violet-400 mb-1">
                         <span>PID: {item.pid}</span>
